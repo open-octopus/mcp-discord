@@ -1,28 +1,53 @@
-# OpenOctopus Discord MCP
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/open-octopus/openoctopus.club/main/src/assets/brand/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/open-octopus/openoctopus.club/main/src/assets/brand/logo-light.png" alt="OpenOctopus" width="360">
+  </picture>
+</p>
 
-专为代理环境设计的 Discord MCP 服务器，基于 axios 和 https-proxy-agent 实现完整的 HTTP 代理支持。
+<h3 align="center">mcp-discord</h3>
+
+<p align="center">
+  Discord MCP server designed for agent environments, with full HTTP proxy support via axios and https-proxy-agent.
+</p>
+
+<p align="center">
+  <a href="https://github.com/open-octopus/openoctopus"><img src="https://img.shields.io/badge/Core_Repo-OpenOctopus-6C3FA0?style=for-the-badge" alt="Core"></a>
+  <a href="https://discord.gg/openoctopus"><img src="https://img.shields.io/badge/Discord-The_Reef-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
+</p>
+
+---
 
 ## Features
 
-- ✅ **完整代理支持** - 自动读取 `HTTP_PROXY` 环境变量
-- ✅ **10 个核心工具** - 覆盖频道、消息、表情、服务器管理
-- ✅ **TypeScript 实现** - 类型安全，易于扩展
-- ✅ **标准 MCP 协议** - 兼容 Claude Code、Claude Desktop 等客户端
+- **Full proxy support** — Automatically reads `HTTP_PROXY` environment variable
+- **10+ core tools** — Channels, messages, reactions, roles, members, server management
+- **TypeScript** — Type-safe, easy to extend
+- **Standard MCP protocol** — Compatible with Claude Code, Claude Desktop, and other MCP clients
 
 ## Available Tools
 
 | Tool | Description |
 |------|-------------|
-| `discord_get_me` | 获取当前 Bot 用户信息 |
-| `discord_get_channel` | 获取频道信息 |
-| `discord_list_channels` | 列出服务器频道 |
-| `discord_send_message` | 发送消息（支持 TTS 和回复） |
-| `discord_get_history` | 获取消息历史 |
-| `discord_edit_message` | 编辑消息 |
-| `discord_delete_message` | 删除消息 |
-| `discord_add_reaction` | 添加表情反应 |
-| `discord_get_guild` | 获取服务器信息 |
-| `discord_create_channel` | 创建频道 |
+| `discord_get_me` | Get current bot user info |
+| `discord_get_channel` | Get channel info |
+| `discord_list_channels` | List server channels |
+| `discord_send_message` | Send a message (supports TTS and replies) |
+| `discord_get_history` | Get message history |
+| `discord_edit_message` | Edit a message |
+| `discord_delete_message` | Delete a message |
+| `discord_add_reaction` | Add an emoji reaction |
+| `discord_get_guild` | Get server info |
+| `discord_create_channel` | Create a channel |
+| `discord_delete_channel` | Delete a channel |
+| `discord_modify_channel` | Modify channel (name, topic, position, parent) |
+| `discord_list_roles` | List all roles in a server |
+| `discord_create_role` | Create a new role |
+| `discord_delete_role` | Delete a role |
+| `discord_list_members` | List server members |
+| `discord_add_role_to_member` | Assign a role to a member |
+| `discord_remove_role_from_member` | Remove a role from a member |
 
 ## Installation
 
@@ -38,8 +63,8 @@ npx tsc
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DISCORD_BOT_TOKEN` | ✅ | Discord Bot Token |
-| `HTTP_PROXY` | ❌ | HTTP 代理地址 (e.g., `http://127.0.0.1:7897`) |
+| `DISCORD_BOT_TOKEN` | Yes | Discord Bot Token |
+| `HTTP_PROXY` | No | HTTP proxy address (e.g., `http://127.0.0.1:7897`) |
 
 ### Claude Code Setup
 
@@ -52,19 +77,19 @@ claude mcp add discord-mcp \
 
 ## Usage Examples
 
-在 Claude Code 中直接输入自然语言指令：
+Use natural language in Claude Code:
 
-- "获取 OpenOctopus 服务器的频道列表"
-- "在常规频道发送一条欢迎消息"
-- "获取最近 10 条消息历史"
+- "List the channels in the OpenOctopus server"
+- "Send a welcome message to the general channel"
+- "Get the last 10 messages from #announcements"
 
 ## Development
 
 ```bash
-# 开发模式（自动重新编译）
+# Watch mode (auto-recompile)
 npx tsc --watch
 
-# 测试 MCP 服务器
+# Test MCP server
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | \
   HTTP_PROXY="http://127.0.0.1:7897" \
   DISCORD_BOT_TOKEN="your-token" \
@@ -75,16 +100,24 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | \
 
 ```
 src/
-├── index.ts      # MCP 服务器入口，工具注册
-├── discord.ts    # Discord API 客户端（axios + proxy）
-└── types.ts      # 类型定义（可选）
+├── index.ts      # MCP server entry, tool registration
+├── discord.ts    # Discord API client (axios + proxy)
+└── types.ts      # Type definitions
 ```
 
-与官方 `discord-mcp` 的关键区别：
-- 使用 `axios` 替代原生 `fetch`（原生 fetch 不支持 HTTP_PROXY）
-- 使用 `https-proxy-agent` 处理代理连接
-- 更简洁的代码结构，专注核心功能
+Key difference from the official `discord-mcp`:
+- Uses `axios` instead of native `fetch` (native fetch doesn't support HTTP_PROXY)
+- Uses `https-proxy-agent` for proxy connections
+- Cleaner code structure focused on core functionality
+
+## Related Projects
+
+| Project | Description |
+|---------|-------------|
+| [openoctopus](https://github.com/open-octopus/openoctopus) | Core monorepo |
+| [reef-bot](https://github.com/open-octopus/reef-bot) | Discord community bot |
+| [community](https://github.com/open-octopus/community) | The Reef community policies |
 
 ## License
 
-MIT
+[MIT](LICENSE)
