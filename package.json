@@ -1,0 +1,24 @@
+{
+  "name": "@openoctopus/mcp-discord",
+  "version": "1.0.0",
+  "description": "Discord MCP Server with Proxy Support",
+  "type": "module",
+  "bin": {
+    "mcp-discord": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "axios": "^1.6.0",
+    "https-proxy-agent": "^7.0.2",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0"
+  }
+}
