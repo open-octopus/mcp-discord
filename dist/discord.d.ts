@@ -23,4 +23,32 @@ export declare class DiscordClient {
         parentId?: string;
         topic?: string;
     }): Promise<any>;
+    deleteChannel(channelId: string): Promise<{
+        success: boolean;
+        deleted: string;
+    }>;
+    modifyChannel(channelId: string, data: {
+        name?: string;
+        topic?: string;
+        position?: number;
+        parent_id?: string | null;
+    }): Promise<any>;
+    getGuildRoles(guildId: string): Promise<any>;
+    createGuildRole(guildId: string, name: string, options?: {
+        color?: number;
+        hoist?: boolean;
+        mentionable?: boolean;
+        permissions?: string;
+    }): Promise<any>;
+    deleteGuildRole(guildId: string, roleId: string): Promise<{
+        success: boolean;
+        deleted: string;
+    }>;
+    getGuildMembers(guildId: string, limit?: number): Promise<any>;
+    addRoleToMember(guildId: string, userId: string, roleId: string): Promise<{
+        success: boolean;
+    }>;
+    removeRoleFromMember(guildId: string, userId: string, roleId: string): Promise<{
+        success: boolean;
+    }>;
 }

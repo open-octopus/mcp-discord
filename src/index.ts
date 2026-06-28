@@ -45,6 +45,45 @@ const CreateChannelSchema = z.object({
 const GetGuildSchema = z.object({ guildId: z.string() });
 const GetMeSchema = z.object({});
 
+// New schemas for extended functionality
+const DeleteChannelSchema = z.object({ channelId: z.string() });
+const ModifyChannelSchema = z.object({
+  channelId: z.string(),
+  name: z.string().optional(),
+  topic: z.string().optional(),
+  position: z.number().optional(),
+  parentId: z.string().nullable().optional(),
+});
+
+const ListRolesSchema = z.object({ guildId: z.string() });
+const CreateRoleSchema = z.object({
+  guildId: z.string(),
+  name: z.string(),
+  color: z.number().optional(), // RGB color value
+  hoist: z.boolean().optional(), // Display separately in member list
+  mentionable: z.boolean().optional(),
+  permissions: z.string().optional(), // Permission bitfield as string
+});
+const DeleteRoleSchema = z.object({
+  guildId: z.string(),
+  roleId: z.string(),
+});
+
+const ListMembersSchema = z.object({
+  guildId: z.string(),
+  limit: z.number().min(1).max(1000).optional(),
+});
+const AddRoleToMemberSchema = z.object({
+  guildId: z.string(),
+  userId: z.string(),
+  roleId: z.string(),
+});
+const RemoveRoleFromMemberSchema = z.object({
+  guildId: z.string(),
+  userId: z.string(),
+  roleId: z.string(),
+});
+
 class DiscordMCPServer {
   private server: Server;
   private client: DiscordClient | null = null;
@@ -163,7 +202,7 @@ class DiscordMCPServer {
           },
           {
             name: 'discord_delete_message',
-            description: 'Delete a message',
+            description: 'Delete a message. Destructive: use only after explicit confirmation.',
             inputSchema: {
               type: 'object',
               properties: {
@@ -210,6 +249,109 @@ class DiscordMCPServer {
                 topic: { type: 'string', description: 'Channel topic/description' },
               },
               required: ['guildId', 'name'],
+            },
+          },
+          {
+            name: 'discord_delete_channel',
+            description: 'Delete a channel. Destructive: use only after explicit confirmation.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                channelId: { type: 'string', description: 'The Discord channel ID to delete' },
+              },
+              required: ['channelId'],
+            },
+          },
+          {
+            name: 'discord_modify_channel',
+            description: 'Modify a channel (name, topic, position, parent)',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                channelId: { type: 'string', description: 'The Discord channel ID' },
+                name: { type: 'string', description: 'New channel name' },
+                topic: { type: 'string', description: 'New channel topic' },
+                position: { type: 'number', description: 'Channel position (sort order)' },
+                parentId: { type: ['string', 'null'], description: 'Parent category ID (null to remove from category)' },
+              },
+              required: ['channelId'],
+            },
+          },
+          {
+            name: 'discord_list_roles',
+            description: 'List all roles in a guild',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                guildId: { type: 'string', description: 'The Discord guild ID' },
+              },
+              required: ['guildId'],
+            },
+          },
+          {
+            name: 'discord_create_role',
+            description: 'Create a new role in a guild. Requires Discord Manage Roles permission.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                guildId: { type: 'string', description: 'The Discord guild ID' },
+                name: { type: 'string', description: 'Role name' },
+                color: { type: 'number', description: 'RGB color value (e.g., 0x6C3FA0 for purple)' },
+                hoist: { type: 'boolean', description: 'Display role members separately in member list' },
+                mentionable: { type: 'boolean', description: 'Allow anyone to @mention this role' },
+                permissions: { type: 'string', description: 'Permission bitfield as string (advanced)' },
+              },
+              required: ['guildId', 'name'],
+            },
+          },
+          {
+            name: 'discord_delete_role',
+            description: 'Delete a role from a guild. Destructive: use only after explicit confirmation.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                guildId: { type: 'string', description: 'The Discord guild ID' },
+                roleId: { type: 'string', description: 'The role ID to delete' },
+              },
+              required: ['guildId', 'roleId'],
+            },
+          },
+          {
+            name: 'discord_list_members',
+            description: 'List members in a guild',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                guildId: { type: 'string', description: 'The Discord guild ID' },
+                limit: { type: 'number', description: 'Number of members to fetch (1-1000)', minimum: 1, maximum: 1000 },
+              },
+              required: ['guildId'],
+            },
+          },
+          {
+            name: 'discord_add_role_to_member',
+            description: 'Assign a role to a member. Requires Discord Manage Roles permission.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                guildId: { type: 'string', description: 'The Discord guild ID' },
+                userId: { type: 'string', description: 'The user ID to assign role to' },
+                roleId: { type: 'string', description: 'The role ID to assign' },
+              },
+              required: ['guildId', 'userId', 'roleId'],
+            },
+          },
+          {
+            name: 'discord_remove_role_from_member',
+            description: 'Remove a role from a member. Requires Discord Manage Roles permission.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                guildId: { type: 'string', description: 'The Discord guild ID' },
+                userId: { type: 'string', description: 'The user ID to remove role from' },
+                roleId: { type: 'string', description: 'The role ID to remove' },
+              },
+              required: ['guildId', 'userId', 'roleId'],
             },
           },
         ],
@@ -284,6 +426,59 @@ class DiscordMCPServer {
           case 'discord_create_channel': {
             const { guildId, name, type, parentId, topic } = CreateChannelSchema.parse(args);
             result = await this.getClient().createGuildChannel(guildId, name, type, { parentId, topic });
+            break;
+          }
+
+          case 'discord_delete_channel': {
+            const { channelId } = DeleteChannelSchema.parse(args);
+            result = await this.getClient().deleteChannel(channelId);
+            break;
+          }
+
+          case 'discord_modify_channel': {
+            const { channelId, name, topic, position, parentId } = ModifyChannelSchema.parse(args);
+            const data: any = {};
+            if (name !== undefined) data.name = name;
+            if (topic !== undefined) data.topic = topic;
+            if (position !== undefined) data.position = position;
+            if (parentId !== undefined) data.parent_id = parentId;
+            result = await this.getClient().modifyChannel(channelId, data);
+            break;
+          }
+
+          case 'discord_list_roles': {
+            const { guildId } = ListRolesSchema.parse(args);
+            result = await this.getClient().getGuildRoles(guildId);
+            break;
+          }
+
+          case 'discord_create_role': {
+            const { guildId, name, color, hoist, mentionable, permissions } = CreateRoleSchema.parse(args);
+            result = await this.getClient().createGuildRole(guildId, name, { color, hoist, mentionable, permissions });
+            break;
+          }
+
+          case 'discord_delete_role': {
+            const { guildId, roleId } = DeleteRoleSchema.parse(args);
+            result = await this.getClient().deleteGuildRole(guildId, roleId);
+            break;
+          }
+
+          case 'discord_list_members': {
+            const { guildId, limit } = ListMembersSchema.parse(args);
+            result = await this.getClient().getGuildMembers(guildId, limit);
+            break;
+          }
+
+          case 'discord_add_role_to_member': {
+            const { guildId, userId, roleId } = AddRoleToMemberSchema.parse(args);
+            result = await this.getClient().addRoleToMember(guildId, userId, roleId);
+            break;
+          }
+
+          case 'discord_remove_role_from_member': {
+            const { guildId, userId, roleId } = RemoveRoleFromMemberSchema.parse(args);
+            result = await this.getClient().removeRoleFromMember(guildId, userId, roleId);
             break;
           }
 

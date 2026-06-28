@@ -9,6 +9,8 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
+    "lint": "tsc --noEmit",
+    "test": "tsc --noEmit",
     "start": "node dist/index.js"
   },
   "dependencies": {

@@ -6,7 +6,7 @@ export class DiscordClient {
   private baseUrl = 'https://discord.com/api/v10';
 
   constructor(token: string) {
-    const proxyUrl = process.env.HTTP_PROXY || process.env.https_proxy;
+    const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || process.env.https_proxy || process.env.http_proxy;
     const agent = proxyUrl ? new HttpsProxyAgent(proxyUrl) : undefined;
 
     this.client = axios.create({
@@ -88,5 +88,53 @@ export class DiscordClient {
 
     const response = await this.client.post(`/guilds/${guildId}/channels`, payload);
     return response.data;
+  }
+
+  async deleteChannel(channelId: string) {
+    await this.client.delete(`/channels/${channelId}`);
+    return { success: true, deleted: channelId };
+  }
+
+  async modifyChannel(channelId: string, data: { name?: string; topic?: string; position?: number; parent_id?: string | null }) {
+    const response = await this.client.patch(`/channels/${channelId}`, data);
+    return response.data;
+  }
+
+  // Role endpoints
+  async getGuildRoles(guildId: string) {
+    const response = await this.client.get(`/guilds/${guildId}/roles`);
+    return response.data;
+  }
+
+  async createGuildRole(guildId: string, name: string, options?: { color?: number; hoist?: boolean; mentionable?: boolean; permissions?: string }) {
+    const payload: any = { name };
+    if (options?.color !== undefined) payload.color = options.color;
+    if (options?.hoist !== undefined) payload.hoist = options.hoist;
+    if (options?.mentionable !== undefined) payload.mentionable = options.mentionable;
+    if (options?.permissions) payload.permissions = options.permissions;
+
+    const response = await this.client.post(`/guilds/${guildId}/roles`, payload);
+    return response.data;
+  }
+
+  async deleteGuildRole(guildId: string, roleId: string) {
+    await this.client.delete(`/guilds/${guildId}/roles/${roleId}`);
+    return { success: true, deleted: roleId };
+  }
+
+  // Member endpoints
+  async getGuildMembers(guildId: string, limit: number = 100) {
+    const response = await this.client.get(`/guilds/${guildId}/members?limit=${limit}`);
+    return response.data;
+  }
+
+  async addRoleToMember(guildId: string, userId: string, roleId: string) {
+    await this.client.put(`/guilds/${guildId}/members/${userId}/roles/${roleId}`);
+    return { success: true };
+  }
+
+  async removeRoleFromMember(guildId: string, userId: string, roleId: string) {
+    await this.client.delete(`/guilds/${guildId}/members/${userId}/roles/${roleId}`);
+    return { success: true };
   }
 }

@@ -64,7 +64,8 @@ npx tsc
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `DISCORD_BOT_TOKEN` | Yes | Discord Bot Token |
-| `HTTP_PROXY` | No | HTTP proxy address (e.g., `http://127.0.0.1:7897`) |
+| `DISCORD_GUILD_ID` | No | Default guild/server ID for `discord_list_channels` |
+| `HTTP_PROXY` / `HTTPS_PROXY` | No | HTTP(S) proxy address (e.g., `http://127.0.0.1:7897`) |
 
 ### Claude Code Setup
 
